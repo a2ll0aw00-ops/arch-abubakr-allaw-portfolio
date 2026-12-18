@@ -3,13 +3,19 @@ const SANITY_PROJECT_ID = '0nta1uyv';
 const SANITY_DATASET = 'production';
 const SANITY_API_VERSION = '2026-10-22';
 
+const SITEMAP_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
 const STATIC_PATHS = [
   '/',
   '/projects',
-  '/about',
-  '/services',
-  '/cv',
-  '/contact',
+  '/about/',
+  '/services/',
+  '/cv/',
+  '/contact/',
 ];
 
 const PROJECTS_QUERY = `*[_type == "project" && visible != false && defined(slug.current)] | order(order asc, _createdAt asc) {
@@ -36,7 +42,7 @@ export default async function sitemap(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method not allowed', {
       status: 405,
-      headers: {Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8'},
+      headers: {Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8', ...SITEMAP_SECURITY_HEADERS},
     });
   }
 
@@ -74,7 +80,7 @@ export default async function sitemap(request) {
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
         'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=900',
-        'X-Content-Type-Options': 'nosniff',
+        ...SITEMAP_SECURITY_HEADERS,
       },
     });
   } catch (error) {
@@ -85,6 +91,7 @@ export default async function sitemap(request) {
         'Content-Type': 'text/plain; charset=utf-8',
         'Cache-Control': 'no-store',
         'Retry-After': '300',
+        ...SITEMAP_SECURITY_HEADERS,
       },
     });
   }

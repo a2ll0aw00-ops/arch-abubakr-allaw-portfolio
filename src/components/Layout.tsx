@@ -69,7 +69,8 @@ export default function Layout() {
     document.title = title;
     document.documentElement.lang = lang;
     const siteOrigin = 'https://arch-abubakrallaw.netlify.app';
-    const canonicalUrl = `${siteOrigin}${routePath === '/' ? '/' : routePath}`;
+    const canonicalPath = ['/about', '/services', '/cv', '/contact'].includes(routePath) ? `${routePath}/` : routePath;
+    const canonicalUrl = `${siteOrigin}${canonicalPath === '/' ? '/' : canonicalPath}`;
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
       canonical = document.createElement('link');

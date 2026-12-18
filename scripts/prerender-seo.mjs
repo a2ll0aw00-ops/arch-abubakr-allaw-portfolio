@@ -91,7 +91,7 @@ function setDocumentLanguage(html) {
 }
 
 function pageDocument(baseHtml, page, globalSchemas) {
-  const url = absoluteUrl(page.path);
+  const url = absoluteUrl(page.canonicalPath || page.path);
   const image = safeUrl(page.image) || FALLBACK_IMAGE;
   let html = baseHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(excerpt(page.title, 60))}</title>`);
@@ -110,7 +110,7 @@ function pageDocument(baseHtml, page, globalSchemas) {
   html = setCanonical(html, url);
   const rootContent = `<main data-seo-prerender="true" style="max-width:72rem;margin:0 auto;padding:3rem 1.5rem;color:#17243b;font-family:Arial,sans-serif;line-height:1.7">
     ${page.body}
-    <nav aria-label="Site navigation" style="margin-top:2rem"><a href="/">Home</a> · <a href="/projects">Projects</a> · <a href="/about">About</a> · <a href="/services">Services</a> · <a href="/cv">CV</a> · <a href="/contact">Contact</a></nav>
+    <nav aria-label="Site navigation" style="margin-top:2rem"><a href="/">Home</a> · <a href="/projects">Projects</a> · <a href="/about/">About</a> · <a href="/services/">Services</a> · <a href="/cv/">CV</a> · <a href="/contact/">Contact</a></nav>
   </main>`;
   const emptyRoot = '<div id="root"></div>';
   if (!html.includes(emptyRoot)) throw new Error('Vite output no longer contains the expected empty React root; refusing to emit incomplete SEO pages.');
@@ -267,9 +267,10 @@ async function main() {
     {path: '/contact', title: `Contact ${fullNameEn} | ${roleEn}`, description: `Contact ${fullNameEn} in Ibb, Yemen to discuss architectural design, plans, interior design, Revit and BIM services.`, body: `${bilingualHeading('Contact', 'تواصل')}${bilingualParagraph(`Discuss an architectural project or collaboration with ${fullNameEn}.`, `تواصل مع ${fullNameAr} لمناقشة مشروع معماري أو فرصة تعاون.`)}`, image: shareImage, type: 'website'},
   ];
   for (const page of staticPages) {
-    await writeRoute(baseHtml, page.path, {...page, siteName, schema: {
+    const canonicalPath = ['/about', '/services', '/cv', '/contact'].includes(page.path) ? `${page.path}/` : page.path;
+    await writeRoute(baseHtml, page.path, {...page, canonicalPath, siteName, schema: {
       '@type': page.path === '/projects' ? 'CollectionPage' : 'WebPage',
-      name: page.title, description: excerpt(page.description), url: absoluteUrl(page.path),
+      name: page.title, description: excerpt(page.description), url: absoluteUrl(canonicalPath),
       isPartOf: {'@id': `${SITE_ORIGIN}/#website`}, about: {'@id': personId}, inLanguage: ['en', 'ar'],
     }}, globalSchemas);
   }
@@ -310,10 +311,10 @@ async function main() {
   const sitemapEntries = [
     {route: '/', priority: '1.0'},
     {route: '/projects', priority: '0.9'},
-    {route: '/about', priority: '0.7'},
-    {route: '/services', priority: '0.8'},
-    {route: '/cv', priority: '0.6'},
-    {route: '/contact', priority: '0.8'},
+    {route: '/about/', priority: '0.7'},
+    {route: '/services/', priority: '0.8'},
+    {route: '/cv/', priority: '0.6'},
+    {route: '/contact/', priority: '0.8'},
     ...projects.map((project) => ({route: `/projects/${encodeURIComponent(project.slug.current)}`})),
   ];
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries.map(({route, priority}) => `  <url><loc>${escapeHtml(absoluteUrl(route))}</loc>${priority ? `<priority>${priority}</priority>` : ''}</url>`).join('\n')}\n</urlset>\n`;

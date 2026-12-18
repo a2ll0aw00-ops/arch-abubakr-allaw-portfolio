@@ -5,6 +5,13 @@ const SANITY_API_VERSION = '2026-10-22';
 const FALLBACK_IMAGE = `${SITE_ORIGIN}/images/hero.webp`;
 const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=900';
 
+const HTML_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'X-Frame-Options': 'SAMEORIGIN',
+};
+
 const SETTINGS_QUERY = `*[_type == "siteSettings"][0]{
   siteName, fullNameEn, fullNameAr, roleEn, roleAr, summaryEn, summaryAr,
   seoTitleEn, seoDescriptionEn, "shareImage": shareImage.asset->url,
@@ -278,7 +285,7 @@ function htmlResponse(request, html, status = 200, cacheControl = CACHE_CONTROL)
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': cacheControl,
-      'X-Content-Type-Options': 'nosniff',
+      ...HTML_SECURITY_HEADERS,
     },
   });
 }
@@ -303,7 +310,7 @@ async function errorResponse(request) {
 
 export default async function projectSeo(request, context) {
   if (!['GET', 'HEAD'].includes(request.method)) {
-    return new Response('Method not allowed', {status: 405, headers: {Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8'}});
+    return new Response('Method not allowed', {status: 405, headers: {Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8', ...HTML_SECURITY_HEADERS}});
   }
 
   const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
